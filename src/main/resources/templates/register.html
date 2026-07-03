@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>會員註冊</title>
+</head>
+<body>
+<h1>會員註冊</h1>
+
+<p th:if="${param.error}" style="color:red;">此 Email 已被註冊，請改用其他 Email 或直接登入。</p>
+
+<form method="post" th:action="@{/register}">
+    <div>
+        <label>Email
+            <input type="email" name="email" required="required" />
+        </label>
+    </div>
+    <div>
+        <label>密碼
+            <input type="password" name="password" required="required" />
+        </label>
+    </div>
+    <div>
+        <label>姓名
+            <input type="text" name="name" required="required" />
+        </label>
+    </div>
+    <div>
+        <label>電話（選填）
+            <input type="tel" name="phone" />
+        </label>
+    </div>
+    <button type="submit">註冊</button>
+</form>
+
+<p>已經有帳號了嗎？<a th:href="@{/login}">前往登入</a></p>
+</body>
+</html>
