@@ -21,8 +21,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/book/**", "/my-bookings").authenticated()
-                        .anyRequest().permitAll())
+                        // 決策: 只列公開頁面，其他一律要登入；忘記設定時是打不開，而不是外洩
+                        .requestMatchers("/", "/services", "/register", "/error").permitAll()
+                        .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .permitAll())

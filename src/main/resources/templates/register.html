@@ -8,11 +8,12 @@
 <h1>會員註冊</h1>
 
 <p th:if="${param.error}" style="color:red;">此 Email 已被註冊，請改用其他 Email 或直接登入。</p>
+<p th:if="${param.invalid}" style="color:red;">資料格式不正確，請確認 Email、密碼、姓名都已填寫且長度適當。</p>
 
 <form method="post" th:action="@{/register}">
     <div>
         <label>Email
-            <input type="email" name="email" required="required" />
+            <input type="email" name="email" maxlength="255" required="required" />
         </label>
     </div>
     <div>
@@ -22,12 +23,12 @@
     </div>
     <div>
         <label>姓名
-            <input type="text" name="name" required="required" />
+            <input type="text" name="name" maxlength="255" required="required" />
         </label>
     </div>
     <div>
         <label>電話（選填）
-            <input type="tel" name="phone" />
+            <input type="tel" name="phone" maxlength="50" />
         </label>
     </div>
     <button type="submit">註冊</button>
