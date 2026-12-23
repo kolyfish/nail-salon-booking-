@@ -17,7 +17,7 @@
 | `repository/` | 資料查詢 | `UserRepository`、`ServiceRepository`、`BusinessHoursRepository`、`BlockedDateRepository`、`AppointmentRepository` |
 | `src/main/resources/db/migration/` | 資料表與種子資料 | `V1__create_tables.sql`、`V2__seed_data.sql` |
 | `src/main/resources/templates/` | Thymeleaf 頁面 | `login.html`、`register.html` |
-| `src/test/java/` | 測試 | 不需要資料庫：`AuthControllerWebTest`、`AppointmentOverlapTest`；需要 SQL Server：`AuthControllerTest`、`CustomerLoginTest`、`ProtectedRoutesTest`、`AppointmentRepositoryTest` |
+| `src/test/java/` | 測試 | 不需要資料庫：`AuthControllerWebTest`、`AppointmentOverlapTest`；需要 SQL Server：`BookingApplicationTests`、`AuthControllerTest`、`CustomerLoginTest`、`ProtectedRoutesTest`、`AppointmentRepositoryTest` |
 
 - **名稱衝突**：美甲服務的 Entity 也叫 `Service`，與 Spring 的 `@Service` 同名，import 時要留意
 - **星期**：`business_hours.weekday` 是 0＝週日到 6＝週六，和 Java `DayOfWeek`（1＝週一）不同

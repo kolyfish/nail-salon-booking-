@@ -48,7 +48,7 @@ Changes can be parked（暫存）— temporarily moved out of `openspec/changes/
 ## 3. 不能破壞的規則
 - 已合併的 Flyway migration 不能改，只能新增下一個版本；Entity 要與資料表一致（`ddl-auto=validate`）
 - 密碼一律用 `PasswordEncoder` 雜湊；登入失敗只給通用訊息，不透露帳號是否存在
-- `SecurityConfig` 只列公開頁面，其他一律要登入；新增公開頁面或靜態資源時才需要加進清單
+- `SecurityConfig` 只列公開頁面，其他一律要登入；新增公開頁面或靜態資源時才需要加進清單。漏掉靜態資源時，登入後還會被導到那個檔案而不是原本的頁面
 - 查詢或取消預約時，要確認資料屬於目前登入者，不是本人回 403
 - 建立預約要防止同時搶同一時段。只在 `@Transactional` 裡重查一次並不夠，要搭配資料庫鎖或 `SERIALIZABLE`，並補併發測試
 - 檢查時段衝突一律用 `AppointmentRepository.findOverlapping`：跨所有服務（只有一位美甲師），並用時間重疊判斷
