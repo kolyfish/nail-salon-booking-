@@ -26,3 +26,6 @@ discuss? → propose → apply ⇄ ingest → archive
 Changes can be parked（暫存）— temporarily moved out of `openspec/changes/`. Parked changes won't appear in `spectra list` but can be found with `spectra list --parked`. To restore: `spectra unpark <name>`. The `/spectra-apply` and `/spectra-ingest` skills handle parked changes automatically.
 
 <!-- SPECTRA:END -->
+
+<!-- 專案規則與其他 agent 共用同一份；Spectra 指令在 Claude Code 用上方的 /spectra-* 寫法 -->
+@AGENTS.md
