@@ -64,3 +64,4 @@
   - 流程測試抽成 `BookingFlowScenarios`，H2 與 SQL Server 共用；SQL Server 版在 CI 的一次性資料庫執行，RCSI 開與關各跑一次。
   - 上線前仍要處理：`V2__seed_data.sql` 的測試會員密碼是公開的、更換資料庫密碼、改驗證資料庫憑證、HTTPS 與安全 cookie。
 - 2026-12-29：修正 904e91c 的獨立審查問題。Google 字體沒回應時不再整頁空白、首頁文字墊柔光讓對比穩定、CI 建庫會重試，SQL Server 測試只認名稱是 `nail_salon_booking_ci` 的資料庫。
+- 2026-12-29：新增 `docs/beginner-guide.md`，用新手看得懂的方式說明功能、設計理由與當初的選擇。

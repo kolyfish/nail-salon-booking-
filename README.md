@@ -33,6 +33,8 @@ sequenceDiagram
 - 沒列為公開的頁面一律要登入；取消預約會檢查是不是本人
 - 規格、設計決策與取捨見 [`openspec/`](openspec/) 與 [`DEV_JOURNAL.md`](DEV_JOURNAL.md)
 
+第一次看這個專案，可以從[新手導讀](docs/beginner-guide.md)開始。
+
 ## 本機執行（不需要 SQL Server）
 
 需要 JDK 17 以上。
