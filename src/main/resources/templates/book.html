@@ -8,7 +8,7 @@
     <p class="muted" th:text="${service.durationMin + ' 分鐘，NT$ ' + #numbers.formatInteger(service.priceCents / 100, 1, 'COMMA')}"></p>
 
     <label for="date">日期</label>
-    <input id="date" type="date" th:min="${today}" th:value="${today}" />
+    <input id="date" type="date" th:min="${firstDate}" th:max="${lastDate}" th:value="${firstDate}" />
 
     <h2>可預約時段</h2>
     <p id="slot-message" role="status"></p>

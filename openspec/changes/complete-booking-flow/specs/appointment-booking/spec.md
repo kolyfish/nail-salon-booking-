@@ -10,6 +10,8 @@ The system SHALL compute bookable time slots for a given service and date by sta
 
 The system SHALL return an empty slot list when the requested date matches a `BlockedDate`.
 
+The system SHALL return an empty slot list when the requested date is before today or more than 90 days after today, where today is evaluated in the shop's time zone.
+
 The system SHALL exclude candidate slots that start before the current time when the requested date is today.
 
 #### Scenario: Slots exclude overlapping appointments
@@ -27,6 +29,11 @@ The system SHALL exclude candidate slots that start before the current time when
 - **WHEN** the requested date is the current date
 - **THEN** candidate slots whose start time has already passed are excluded from the returned list
 
+#### Scenario: Date outside the booking window
+
+- **WHEN** the requested date is 91 days after today
+- **THEN** the system returns an empty slot list, and a booking request for that date is rejected with a 409 response
+
 ##### Example: overlap filtering with a 60-minute service
 
 - **GIVEN** `BusinessHours` for the weekday is 10:00–19:00, the service `durationMin` is 60, and one existing `CONFIRMED` appointment runs 13:00–14:00
@@ -43,6 +50,8 @@ The system SHALL acquire a database lock shared by all services before checking 
 
 The system SHALL reject the request with a 409 response when `startAt` is not one of the currently computed available slots.
 
+The system SHALL interpret `startAt` as the shop's local time and SHALL reject a value carrying a time zone or UTC offset with a 400 response.
+
 The system SHALL respond with 404 when the service does not exist or is inactive.
 
 The confirmation step SHALL display a message directing the customer to pay on-site, and SHALL NOT present any payment amount input or card entry field.
@@ -51,6 +60,11 @@ The confirmation step SHALL display a message directing the customer to pay on-s
 
 - **WHEN** an authenticated user submits a valid `serviceId` and an `startAt` that is currently available
 - **THEN** the system creates an `Appointment` with `status = CONFIRMED` and the confirmation view shows an on-site payment notice with no payment fields
+
+#### Scenario: Start time with a time zone rejected
+
+- **WHEN** an authenticated user submits a `startAt` ending in `Z`
+- **THEN** the system responds with 400 and does not create an `Appointment`
 
 #### Scenario: Concurrent booking conflict
 
@@ -98,9 +112,14 @@ Once an appointment's `status` becomes `CANCELLED`, its time range SHALL immedia
 
 ### Requirement: API Authentication Response
 
-The system SHALL respond with 401 to unauthenticated requests under `/api/`, and SHALL NOT redirect them to the login page.
+The system SHALL respond with 401 to unauthenticated requests under `/api/`, including requests without a valid CSRF token, and SHALL NOT redirect them to the login page.
 
 #### Scenario: Unauthenticated API request
 
 - **WHEN** a request without an authenticated session calls `/api/availability`
+- **THEN** the system responds with 401
+
+#### Scenario: Unauthenticated API request without a CSRF token
+
+- **WHEN** a request without an authenticated session and without a CSRF token posts to `/api/appointments`
 - **THEN** the system responds with 401

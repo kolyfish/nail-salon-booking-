@@ -98,7 +98,7 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- 只給測試用：讓不需要 SQL Server 的測試在任何電腦都能跑 -->
+		<!-- 給 local 模式與不需要 SQL Server 的測試用；預設模式仍連 SQL Server -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>

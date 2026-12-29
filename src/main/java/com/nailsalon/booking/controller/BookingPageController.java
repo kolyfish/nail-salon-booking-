@@ -6,6 +6,7 @@ import com.nailsalon.booking.repository.AppointmentRepository;
 import com.nailsalon.booking.repository.ServiceRepository;
 import com.nailsalon.booking.service.AppUserPrincipal;
 import com.nailsalon.booking.service.AppointmentService;
+import com.nailsalon.booking.service.AvailabilityService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -26,15 +26,18 @@ public class BookingPageController {
     private final ServiceRepository serviceRepository;
     private final AppointmentRepository appointmentRepository;
     private final AppointmentService appointmentService;
+    private final AvailabilityService availabilityService;
     private final Clock clock;
 
     public BookingPageController(ServiceRepository serviceRepository,
                                  AppointmentRepository appointmentRepository,
                                  AppointmentService appointmentService,
+                                 AvailabilityService availabilityService,
                                  Clock clock) {
         this.serviceRepository = serviceRepository;
         this.appointmentRepository = appointmentRepository;
         this.appointmentService = appointmentService;
+        this.availabilityService = availabilityService;
         this.clock = clock;
     }
 
@@ -52,7 +55,8 @@ public class BookingPageController {
     @GetMapping("/book/{serviceId}")
     public String book(@PathVariable Long serviceId, Model model) {
         model.addAttribute("service", appointmentService.requireActiveService(serviceId));
-        model.addAttribute("today", LocalDate.now(clock));
+        model.addAttribute("firstDate", availabilityService.firstBookableDate());
+        model.addAttribute("lastDate", availabilityService.lastBookableDate());
         return "book";
     }
 

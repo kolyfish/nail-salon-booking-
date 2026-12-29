@@ -1,11 +1,13 @@
 package com.nailsalon.booking.service;
 
+import com.nailsalon.booking.config.TimeConfig;
 import com.nailsalon.booking.entity.Appointment;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,6 +45,11 @@ class AvailabilityServiceTest {
         assertFalse(result.contains(LocalTime.of(13, 30)));
         assertTrue(result.contains(LocalTime.of(12, 0)));
         assertTrue(result.contains(LocalTime.of(14, 0)));
+    }
+
+    @Test
+    void shopClockUsesTaipeiTime() {
+        assertEquals(ZoneId.of("Asia/Taipei"), new TimeConfig().shopClock().getZone());
     }
 
     @Test

@@ -100,6 +100,7 @@ class AuthControllerWebTest {
     void apiReturns401InsteadOfLoginPage(String url) throws Exception {
         mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
         mockMvc.perform(post(url).with(csrf())).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(url)).andExpect(status().isUnauthorized());
         mockMvc.perform(get(url).with(user("member"))).andExpect(status().isNotFound());
     }
 }

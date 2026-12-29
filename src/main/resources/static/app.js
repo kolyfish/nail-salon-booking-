@@ -11,8 +11,13 @@ const callApi = (url, root, options = {}) =>
     }
   })
 
-// 登入逾時後 CSRF token 也會失效，所以 POST 收到的是 403 而不是 401
+// 403 是 CSRF token 過期，例如在另一個分頁重新登入過；和 401 一樣重新載入就能恢復
 const isLoggedOut = status => status === 401 || status === 403
+
+// 按上一頁時瀏覽器可能還原舊畫面，時段已過期且按鈕仍是停用狀態
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload()
+})
 
 const bookRoot = document.getElementById('book')
 if (bookRoot) {
@@ -84,9 +89,9 @@ if (bookRoot) {
     } catch (e) {
       console.error('建立預約失敗', e)
       error.textContent = FAILURE
-    } finally {
-      submit.disabled = false
     }
+    // 不能用 finally：成功後換頁前按鈕會恢復，再按一次就會和自己的預約衝突
+    submit.disabled = false
   })
 
   date.addEventListener('change', () => {

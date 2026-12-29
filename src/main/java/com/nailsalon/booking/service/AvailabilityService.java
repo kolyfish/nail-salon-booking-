@@ -20,6 +20,7 @@ import java.util.Optional;
 public class AvailabilityService {
 
     private static final int STEP_MINUTES = 30;
+    private static final int MAX_DAYS_AHEAD = 90;
 
     private final BusinessHoursRepository businessHoursRepository;
     private final BlockedDateRepository blockedDateRepository;
@@ -36,6 +37,14 @@ public class AvailabilityService {
         this.clock = clock;
     }
 
+    public LocalDate firstBookableDate() {
+        return LocalDate.now(clock);
+    }
+
+    public LocalDate lastBookableDate() {
+        return firstBookableDate().plusDays(MAX_DAYS_AHEAD);
+    }
+
     public List<LocalTime> findSlots(int durationMin, LocalDate date) {
         return slotsFor(businessHoursRepository.findByWeekday(weekdayOf(date)), durationMin, date);
     }
@@ -46,6 +55,10 @@ public class AvailabilityService {
     }
 
     private List<LocalTime> slotsFor(Optional<BusinessHours> hours, int durationMin, LocalDate date) {
+        // 注意: 要先擋掉範圍外的日期，極端日期在下面 plusDays 時會溢位
+        if (date.isBefore(firstBookableDate()) || date.isAfter(lastBookableDate())) {
+            return List.of();
+        }
         if (hours.isEmpty() || blockedDateRepository.findByDate(date).isPresent()) {
             return List.of();
         }
