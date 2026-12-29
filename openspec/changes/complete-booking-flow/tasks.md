@@ -25,4 +25,4 @@
 
 - [x] 5.1 Customer Registration 與 Customer Login 的 Email 不分大小寫，表單過期導回登入頁（驗證：BookingFlowTest）
 - [x] 5.2 套用「等鎖最多 5 秒」與「每人最多 3 筆未來預約」（驗證：BookingFlowTest）
-- [ ] 5.3 在 SQL Server 上驗證 Flyway、鎖定與併發（驗證：GitHub Actions 的 SQL Server 測試通過）
+- [x] 5.3 在 SQL Server 上驗證 Flyway、鎖定與併發（驗證：GitHub Actions 的 SQL Server 測試通過）
