@@ -80,4 +80,4 @@ export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
 
 以上不需要資料庫。`./mvnw test` 會跑全部測試，需要 SQL Server。
 
-`BookingFlowSqlServerTest` 會清空會員與預約，所以要設定 `DISPOSABLE_SQLSERVER=true` 才會執行，只能連到用完即丟的資料庫。GitHub Actions 會在每個 PR 用一次性的 SQL Server 跑它。
+`BookingFlowSqlServerTest` 會清空會員與預約，所以只有 `SPRING_DATASOURCE_URL` 指向名稱是 `nail_salon_booking_ci` 的資料庫才會執行。GitHub Actions 會在每個 PR 用一次性的 SQL Server 跑它。

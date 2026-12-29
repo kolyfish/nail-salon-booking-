@@ -110,7 +110,8 @@ if (bookRoot) {
       } else {
         throw new Error(`HTTP ${res.status}`)
       }
-      unsure = false
+      // 503 還不知道上一次有沒有成立，要保留提醒
+      if (res.status !== 503) unsure = false
     } catch (e) {
       console.error('建立預約失敗', e)
       unsure = true

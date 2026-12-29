@@ -84,7 +84,7 @@ const start = () => {
   }
   let last = 0
   const loop = ms => {
-    if (still.matches) return
+    if (still.matches || gl.isContextLost()) return
     requestAnimationFrame(loop)
     // 流動很慢，30fps 就夠順，手機也比較省電
     if (ms - last < 32) return
@@ -96,5 +96,8 @@ const start = () => {
   resize()
   requestAnimationFrame(loop)
 }
+
+// 顯示卡重置後畫面不會回來，移除畫布就會露出靜態漸層
+canvas.addEventListener('webglcontextlost', () => canvas.remove())
 
 if (gl) start()
