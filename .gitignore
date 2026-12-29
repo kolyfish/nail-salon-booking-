@@ -1,5 +1,4 @@
 .spectra/
-openspec/.vector-search.db*
 
 ### Maven / Spring Boot ###
 HELP.md
