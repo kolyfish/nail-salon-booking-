@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('首頁')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main class="hero">
+    <h1>選好時段，<br />準時來做指甲</h1>
+    <p>一次只服務一位客人。線上預約，現場付款。</p>
+    <a class="button" th:href="@{/services}">看服務與價格</a>
+    <p class="muted" th:with="address=${@environment.getProperty('shop.address')}, phone=${@environment.getProperty('shop.phone')}">
+        <span th:unless="${#strings.isEmpty(address)}" th:text="${address}"></span>
+        <span th:unless="${#strings.isEmpty(phone)}" th:text="${phone}"></span>
+    </p>
+</main>
+</body>
+</html>

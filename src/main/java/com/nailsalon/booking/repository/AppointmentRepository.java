@@ -13,6 +13,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     List<Appointment> findByUserId(Long userId);
 
+    @Query("select a from Appointment a join fetch a.service where a.user.id = :userId order by a.startAt")
+    List<Appointment> findWithServiceByUserId(@Param("userId") Long userId);
+
     /**
      * 找出與指定時段重疊的預約
      *

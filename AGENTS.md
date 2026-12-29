@@ -46,9 +46,9 @@ Changes can be parked（暫存）— temporarily moved out of `openspec/changes/
 - **技術**：Java 17、Spring Boot 4.1、Thymeleaf、Spring Data JPA、Flyway、SQL Server
 - **先讀**：`docs/CODEMAP.md` → `DEV_JOURNAL.md` → `openspec/` 內的設計與規格
 - **編譯**（不需要資料庫）：`./mvnw test-compile`
-- **不需要資料庫的測試**：`./mvnw test -Dtest='AuthControllerWebTest,AppointmentOverlapTest'`
+- **不需要資料庫的測試**：`./mvnw test -Dtest='AuthControllerWebTest,AppointmentOverlapTest,AvailabilityServiceTest,BookingFlowTest'`
 - **全部測試**：`./mvnw test`。其中 `@SpringBootTest` **要先啟動本機 SQL Server** 並建好 `nail_salon_booking`；沒有資料庫就標 `NOT_RUN`，不要說成通過
-- **啟動**：`./mvnw spring-boot:run`，網址是 `http://localhost:8082/`
+- **啟動**：`./mvnw spring-boot:run`；沒有 SQL Server 就加 `-Dspring-boot.run.profiles=local`（H2）。網址是 `http://localhost:8082/`
 
 ## 2. Spectra 與 F-Team 怎麼分工
 - **Spectra 管「做什麼」**：需求、設計、規格、工作拆解都放 `openspec/`

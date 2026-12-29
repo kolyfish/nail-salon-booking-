@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('我的預約')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main id="bookings" th:data-csrf="${_csrf.token}" th:data-csrf-header="${_csrf.headerName}">
+    <h1>我的預約</h1>
+    <p th:if="${param.booked}" class="success" role="status">預約成功，請準時到店並於現場付款。</p>
+    <p th:if="${param.cancelled}" class="success" role="status">預約已取消。</p>
+    <p id="error" class="error" role="alert"></p>
+
+    <p th:if="${upcoming.isEmpty()}">還沒有即將到來的預約。<a th:href="@{/services}">去預約</a></p>
+    <ul class="list">
+        <li th:each="a : ${upcoming}">
+            <div>
+                <strong th:text="${#temporals.format(a.startAt, 'M 月 d 日 HH:mm')}">1 月 1 日</strong>
+                <span class="muted" th:text="${a.service.name + '，到 ' + #temporals.format(a.endAt, 'HH:mm')}"></span>
+            </div>
+            <button class="secondary" type="button" th:data-cancel="${a.id}">取消預約</button>
+        </li>
+    </ul>
+
+    <th:block th:unless="${history.isEmpty()}">
+        <h2>過去與已取消</h2>
+        <ul class="list history">
+            <li th:each="a : ${history}">
+                <div>
+                    <strong th:text="${#temporals.format(a.startAt, 'yyyy 年 M 月 d 日 HH:mm')}"></strong>
+                    <span class="muted" th:text="${a.service.name}"></span>
+                </div>
+                <span th:text="${a.status.name() == 'CANCELLED' ? '已取消' : '已結束'}"></span>
+            </li>
+        </ul>
+    </th:block>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

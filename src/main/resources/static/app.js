@@ -1,0 +1,123 @@
+const FAILURE = '連線失敗，請稍後再試。'
+
+const callApi = (url, root, options = {}) =>
+  fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      // 少了這個 header，登入逾時後 Spring 會記住 API 網址，重新登入就被導到 JSON 頁面
+      'X-Requested-With': 'XMLHttpRequest',
+      [root.dataset.csrfHeader]: root.dataset.csrf
+    }
+  })
+
+// 登入逾時後 CSRF token 也會失效，所以 POST 收到的是 403 而不是 401
+const isLoggedOut = status => status === 401 || status === 403
+
+const bookRoot = document.getElementById('book')
+if (bookRoot) {
+  const date = document.getElementById('date')
+  const slots = document.getElementById('slots')
+  const message = document.getElementById('slot-message')
+  const confirmBox = document.getElementById('confirm')
+  const submit = document.getElementById('submit')
+  const error = document.getElementById('error')
+  const { serviceId } = bookRoot.dataset
+  let startAt = null
+  let latest = 0
+
+  const choose = (button, time) => {
+    slots.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === button))
+    startAt = `${date.value}T${time}`
+    const day = new Date(`${date.value}T00:00`).toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })
+    document.getElementById('summary').textContent = `${document.querySelector('h1').textContent}，${day} ${time}`
+    error.textContent = ''
+    confirmBox.hidden = false
+  }
+
+  const loadSlots = async () => {
+    // 快速切換日期時，較慢的舊回應不能蓋掉新的
+    const request = ++latest
+    startAt = null
+    confirmBox.hidden = true
+    slots.replaceChildren()
+    if (!date.value) {
+      message.textContent = '請選擇日期。'
+      return
+    }
+    message.textContent = '查詢中…'
+    try {
+      const res = await callApi(`/api/availability?serviceId=${serviceId}&date=${date.value}`, bookRoot)
+      if (request !== latest) return
+      if (isLoggedOut(res.status)) return location.reload()
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      if (request !== latest) return
+      message.textContent = data.slots.length ? '' : '這天沒有可預約的時段，請換一天。'
+      data.slots.forEach(time => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = time
+        button.setAttribute('aria-pressed', false)
+        button.addEventListener('click', () => choose(button, time))
+        slots.append(button)
+      })
+    } catch (e) {
+      console.error('查詢時段失敗', e)
+      if (request === latest) message.textContent = FAILURE
+    }
+  }
+
+  submit.addEventListener('click', async () => {
+    submit.disabled = true
+    error.textContent = ''
+    try {
+      const res = await callApi('/api/appointments', bookRoot, {
+        method: 'POST',
+        body: JSON.stringify({ serviceId, startAt })
+      })
+      if (res.ok) return location.assign('/my-bookings?booked')
+      if (isLoggedOut(res.status)) return location.reload()
+      if (res.status !== 409) throw new Error(`HTTP ${res.status}`)
+      await loadSlots()
+      error.textContent = '這個時段剛被預約走了，請選其他時段。'
+    } catch (e) {
+      console.error('建立預約失敗', e)
+      error.textContent = FAILURE
+    } finally {
+      submit.disabled = false
+    }
+  })
+
+  date.addEventListener('change', () => {
+    error.textContent = ''
+    loadSlots()
+  })
+  loadSlots()
+}
+
+const bookingsRoot = document.getElementById('bookings')
+if (bookingsRoot) {
+  bookingsRoot.addEventListener('click', async event => {
+    const button = event.target.closest('[data-cancel]')
+    if (!button) return
+    // 取消後時段會立刻釋出，所以要按第二次才真的送出
+    if (!button.dataset.armed) {
+      button.dataset.armed = 'true'
+      button.textContent = '確定取消？'
+      return
+    }
+    button.disabled = true
+    try {
+      const res = await callApi(`/api/appointments/${button.dataset.cancel}/cancel`, bookingsRoot, { method: 'POST' })
+      if (res.ok) return location.assign('/my-bookings?cancelled')
+      if (isLoggedOut(res.status)) return location.reload()
+      if (res.status !== 409) throw new Error(`HTTP ${res.status}`)
+      document.getElementById('error').textContent = '預約時間已過，無法取消。'
+    } catch (e) {
+      console.error('取消預約失敗', e)
+      document.getElementById('error').textContent = FAILURE
+    }
+    button.disabled = false
+  })
+}

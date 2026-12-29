@@ -1,5 +1,6 @@
 package com.nailsalon.booking.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -7,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -19,11 +21,20 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        var loginPage = new LoginUrlAuthenticationEntryPoint("/login");
         http
                 .authorizeHttpRequests(auth -> auth
                         // 決策: 只列公開頁面，其他一律要登入；忘記設定時是打不開，而不是外洩
-                        .requestMatchers("/", "/services", "/register", "/error").permitAll()
+                        .requestMatchers("/", "/services", "/register", "/error", "/app.css", "/app.js").permitAll()
                         .anyRequest().authenticated())
+                // 決策: API 回 401 而不是導向登入頁，否則前端 fetch 會拿到登入頁的 HTML 並誤判成功
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
+                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                    } else {
+                        loginPage.commence(request, response, e);
+                    }
+                }))
                 .formLogin(form -> form
                         .loginPage("/login")
                         .permitAll())

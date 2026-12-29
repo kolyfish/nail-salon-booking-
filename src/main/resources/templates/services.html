@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('服務')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main>
+    <h1>服務</h1>
+    <p th:if="${services.isEmpty()}">目前沒有開放預約的服務。</p>
+    <ul class="list">
+        <li th:each="s : ${services}">
+            <div>
+                <strong th:text="${s.name}">光療</strong>
+                <span class="muted" th:text="${s.durationMin + ' 分鐘'}">60 分鐘</span>
+            </div>
+            <span class="price" th:text="${'NT$ ' + #numbers.formatInteger(s.priceCents / 100, 1, 'COMMA')}">NT$ 800</span>
+            <a class="button" th:href="@{/book/{id}(id=${s.id})}">預約</a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

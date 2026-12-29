@@ -24,3 +24,6 @@ target/
 
 ### VS Code ###
 .vscode/
+
+### 本機 H2 資料庫 ###
+.data/

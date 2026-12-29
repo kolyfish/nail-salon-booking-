@@ -87,16 +87,19 @@ class AuthControllerWebTest {
         mockMvc.perform(get(url)).andExpect(status().isOk());
     }
 
+    // 這裡只載入 AuthController，所以登入後是 404，代表已放行而不是被導回登入頁
     @ParameterizedTest
-    @CsvSource({"/book/1", "/my-bookings", "/api/appointments", "/api/availability"})
-    void everythingElseRequiresLogin(String url) throws Exception {
-        mockMvc.perform(get(url)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
-        // 登入後放行；頁面還沒實作，所以是 404 而不是被導回登入頁
+    @CsvSource({"/book/1", "/my-bookings"})
+    void pagesRedirectToLogin(String url) throws Exception {
+        mockMvc.perform(get(url)).andExpect(redirectedUrl("/login"));
         mockMvc.perform(get(url).with(user("member"))).andExpect(status().isNotFound());
     }
 
-    @Test
-    void unauthenticatedPostToAppointmentsIsNotAllowed() throws Exception {
-        mockMvc.perform(post("/api/appointments").with(csrf())).andExpect(redirectedUrl("/login"));
+    @ParameterizedTest
+    @CsvSource({"/api/appointments", "/api/availability"})
+    void apiReturns401InsteadOfLoginPage(String url) throws Exception {
+        mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(url).with(csrf())).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(url).with(user("member"))).andExpect(status().isNotFound());
     }
 }

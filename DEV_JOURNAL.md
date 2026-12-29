@@ -2,8 +2,8 @@
 
 ## 專案概覽
 - 目的：單一美甲師的線上預約系統，現場付款，不處理線上金流
-- 已完成：會員註冊、登入、登出、受保護路由、資料表與種子資料
-- 未完成：服務列表、可預約時段、建立預約、我的預約與取消、首頁、README（archived change 的 tasks 4–8）
+- 已完成：註冊登入、服務列表、可預約時段、建立預約、我的預約與取消、首頁
+- 未完成：在 SQL Server 上驗證（目前只用 H2 驗證過）
 - 技術棧：Java 17、Spring Boot 4.1、Thymeleaf、Spring Security、Spring Data JPA、Flyway、SQL Server
 
 ## 架構設計
@@ -20,6 +20,9 @@
 - 不建立 Staff 表：只有一位美甲師，任一時間只服務一位客人
 - 可預約時段用純函式計算，方便不靠資料庫做單元測試
 - port 用 8082，避開原開發機被占用的常見埠
+- 防止重複預約：先鎖住當天的 `business_hours` 再計算時段。空時段沒有預約可以鎖，而每個營業日剛好一列，不同服務也會互相排隊，不需要新增 migration
+- API 未登入回 401 而不是導向登入頁，否則前端會拿到登入頁的 HTML
+- `local` 模式用 H2 檔案資料庫，沒有 SQL Server 也能執行；`shop.yaml` 不放進 `.properties`，因為後者以 Latin-1 讀取會讓中文變亂碼
 
 ## 如果重新設計
 - 測試改用 Testcontainers 或 CI 的 SQL Server service，不依賴某一台機器
@@ -28,8 +31,8 @@
 目前的技術債：
 - `application.properties` 有寫死的本機資料庫密碼（設計文件已接受，僅供本機練習）；要正式使用前必須換掉並改用環境變數
 - 沒有 CI；`@SpringBootTest` 仍需要 SQL Server
-- change 已封存，但 tasks 4–8 未完成，也沒有 `openspec/specs/` 主規格
-- 設計用「交易內重查」防止重複預約，預設隔離等級下擋不住併發，實作時要加鎖
+- 前一個 change 在 tasks 未完成時就封存；主規格會在 `complete-booking-flow` 封存時補上
+- H2 與 SQL Server 的鎖定行為不完全相同，併發測試要在 SQL Server 上再跑一次
 
 ## 變更紀錄
 - 2026-07-03：建立專案，完成會員註冊與登入。
@@ -39,3 +42,8 @@
   - `SecurityConfig` 改成預設要登入，只列公開頁面，避免之後的預約 API 忘記保護。
   - 時段查詢改成 `findOverlapping`：跨所有服務並用時間重疊判斷。
   - 新增 25 個不需要 SQL Server 的測試，測試依賴加入 H2。
+- 2026-12-29：完成預約流程（Spectra change `complete-booking-flow`）。
+  - 新增服務列表、時段查詢、建立與取消預約、首頁、共用版面與 README。
+  - 修正規格：建立預約前先上鎖、衝突判斷跨所有服務、API 未登入回 401、已開始的預約不能取消。
+  - 新增 H2 的 `local` 模式；併發測試在拿掉鎖時會失敗（建立 8 筆），加鎖後只建立 1 筆。
+  - Spectra 升級到 3.1.1，app 自動更新 skills 與 `CLAUDE.md`、`AGENTS.md` 的 Spectra 區塊。

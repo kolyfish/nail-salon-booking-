@@ -1,0 +1,6 @@
+# 店家資訊。用 YAML 是因為 .properties 以 Latin-1 讀取，中文會變亂碼
+shop:
+  name: 美甲預約
+  # 地址與電話留空時首頁不顯示
+  address: ""
+  phone: ""
