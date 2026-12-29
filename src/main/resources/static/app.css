@@ -1,22 +1,43 @@
-:root { --ink: #2b2320; --muted: #75675f; --bg: #fbf8f5; --line: #e4dad2; --accent: #9c3f52; --accent-ink: #fff; }
+:root { --ink: #2d1533; --muted: #6a5070; --bg: #f9f0f6; --line: rgba(122, 72, 128, .22); --accent: #a81f66; --accent-ink: #fff;
+  --glass: rgba(255, 255, 255, .62); --shine: linear-gradient(115deg, #7b1fa2, #c2186a 30%, #3f51b5 55%, #a81f66 80%, #7b1fa2);
+  --serif: "Noto Serif TC", "Songti TC", serif; --kai: "LXGW WenKai TC", "Kaiti TC", serif; --figures: "Cormorant Garamond", "Noto Serif TC", serif; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.7 system-ui, "PingFang TC", "Noto Sans TC", sans-serif;
+  background: radial-gradient(60vw 50vw at 90% -5%, #e2d3fa, transparent 70%), radial-gradient(55vw 50vw at -10% 45%, #ffd6e6, transparent 70%), radial-gradient(60vw 45vw at 85% 105%, #cfe8f7, transparent 70%), var(--bg);
+  background-attachment: fixed; }
 a { color: var(--accent); }
-h1 { font-size: 1.75rem; line-height: 1.3; margin: 0 0 .5rem; }
+h1, h2 { font-family: var(--serif); font-weight: 700; }
+h1 { font-size: 2rem; line-height: 1.3; margin: 0 0 .5rem; }
 h2 { font-size: 1.125rem; margin: 2rem 0 .5rem; }
 main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
 .narrow { max-width: 420px; }
-.hero { padding-top: 6rem; }
-.hero h1 { font-size: clamp(2rem, 7vw, 3rem); }
-.hero .button { margin: 1rem 0; }
-.nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); }
+#crystal { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 3rem; max-width: 1080px; min-height: calc(100vh - 4rem); padding-block: 2rem; }
+.hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.25rem); line-height: 1.25; }
+.hero em { font-style: normal; color: transparent; background: var(--shine) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: flow 14s linear infinite; }
+.hero .button { margin: 1rem 0; padding: .8rem 1.9rem; }
+.lead { font: 1.3rem/1.9 var(--kai); }
+/* 照片裁成杏仁形指甲，外圈與反光是凝膠的光澤 */
+.nail { position: relative; justify-self: center; width: min(100%, 330px); aspect-ratio: 5 / 9; padding: 10px; overflow: hidden;
+  border-radius: 50% 50% 46% 46% / 46% 46% 17% 17%; background: linear-gradient(150deg, #fff, #f3b9d6 30%, #c9b6f2 55%, #b9e3f5 78%, #fff);
+  box-shadow: 0 30px 60px -20px rgba(90, 25, 95, .5); }
+.nail img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; border-radius: inherit; }
+.nail::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, .5) 50%, transparent 58%); animation: gleam 7s ease-in-out infinite; }
+@keyframes flow { to { background-position: -300% 0; } }
+@keyframes gleam { 0%, 35% { transform: translateX(-90%); } 85%, 100% { transform: translateX(90%); } }
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.5rem 4rem; }
+  .nail { width: min(64vw, 260px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero em, .nail::after { animation: none; } }
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .nav nav { display: flex; align-items: center; gap: 1.25rem; }
 .nav form { margin: 0; }
-.brand { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { font: 700 1.2rem var(--serif); color: var(--ink); text-decoration: none; white-space: nowrap; }
 .muted { color: var(--muted); }
 button, input { font: inherit; }
 button { cursor: pointer; }
-.button { display: inline-block; padding: .55rem 1.25rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.button { display: inline-block; padding: .55rem 1.25rem; border: 0; border-radius: 999px; background: linear-gradient(120deg, #a81f66, #7b2a94); color: var(--accent-ink); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
 .button:disabled { opacity: .6; cursor: wait; }
 .secondary, .slots button { padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
 .link { border: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; }
@@ -25,13 +46,16 @@ button { cursor: pointer; }
 .list li { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .list li > div { flex: 1; min-width: 0; }
 .list strong, .list .muted { display: block; }
-.price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list strong { font: 1.2rem/1.6 var(--kai); }
+.price { font: 600 1.45rem var(--figures); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .history { color: var(--muted); }
 label { display: block; margin-top: 1rem; }
 input { display: block; width: 100%; padding: .6rem .75rem; border: 1px solid #a89990; border-radius: 6px; background: #fff; color: var(--ink); }
 .narrow .button { margin-top: 1.5rem; width: 100%; }
 #date { max-width: 220px; }
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .5rem; }
+/* 這款字體預設的 1 像羅馬數字 I，要指定等高數字才不會看錯 */
+.slots button { font: 600 1.3rem var(--figures); font-variant-numeric: lining-nums tabular-nums; }
 .slots button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .confirm { margin-top: 2rem; border-top: 1px solid var(--line); }
 .error { color: #a3231f; }

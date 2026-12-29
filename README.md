@@ -29,6 +29,7 @@ export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
 ## 調整店家資料
 
 - 店名、地址、電話：`src/main/resources/shop.yaml`
+- 首頁照片：換掉 `src/main/resources/static/images/manicure.jpg` 即可，並更新 `index.html` 的 `alt`。目前這張來自 [StockSnap](https://stocksnap.io/photo/people-hands-XX356Q6EI4)（Freestocks.org，CC0）
 - 服務、營業時間、公休日：直接修改資料表 `service`、`business_hours`、`blocked_date`，沒有管理後台
 
 修改 `business_hours` 時要注意，不符合的話那個星期幾會無法預約：

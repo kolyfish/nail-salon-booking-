@@ -161,6 +161,10 @@ class BookingFlowTest {
         serviceRepository.save(deep);
         mockMvc.perform(get("/")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("美甲預約</a>")));
+        // 靜態檔漏放行時，訪客看不到圖，登入後還會被導到那個檔案
+        for (String file : List.of("/app.css", "/app.js", "/crystal.js", "/images/manicure.jpg")) {
+            mockMvc.perform(get(file)).andExpect(status().isOk());
+        }
         mockMvc.perform(get("/services")).andExpect(status().isOk())
                 .andExpect(content().string(containsString(basic.getName())))
                 .andExpect(content().string(containsString("NT$ 800")))

@@ -3,14 +3,19 @@
 <head th:replace="~{layout :: head('首頁')}"></head>
 <body>
 <header th:replace="~{layout :: nav}"></header>
+<canvas id="crystal" aria-hidden="true"></canvas>
 <main class="hero">
-    <h1>選好時段，<br />準時來做指甲</h1>
-    <p>一次只服務一位客人。線上預約，現場付款。</p>
+  <div>
+    <h1>選好時段，<br /><em>準時來做指甲</em></h1>
+    <p class="lead">一次只服務一位客人。線上預約，現場付款。</p>
     <a class="button" th:href="@{/services}">看服務與價格</a>
     <p class="muted" th:with="address=${@environment.getProperty('shop.address')}, phone=${@environment.getProperty('shop.phone')}">
         <span th:unless="${#strings.isEmpty(address)}" th:text="${address}"></span>
         <span th:unless="${#strings.isEmpty(phone)}" th:text="${phone}"></span>
     </p>
+  </div>
+  <div class="nail"><img th:src="@{/images/manicure.jpg}" width="960" height="640" alt="美甲師戴著粉紅手套，正在幫客人上指甲油" /></div>
 </main>
+<script th:src="@{/crystal.js}"></script>
 </body>
 </html>

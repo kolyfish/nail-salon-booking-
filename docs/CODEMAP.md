@@ -16,7 +16,7 @@
 | `entity/` | 資料表對應 | `User`、`Service`、`BusinessHours`、`BlockedDate`、`Appointment`、`AppointmentStatus` |
 | `repository/` | 資料查詢 | `UserRepository`、`ServiceRepository`、`BusinessHoursRepository`、`BlockedDateRepository`、`AppointmentRepository` |
 | `src/main/resources/db/migration/` | 資料表與種子資料 | `V1__create_tables.sql`、`V2__seed_data.sql` |
-| `src/main/resources/templates/` | Thymeleaf 頁面 | `layout.html`（共用 head 與導覽）、其餘每頁一檔；樣式與前端程式在 `static/` |
+| `src/main/resources/templates/` | Thymeleaf 頁面 | `layout.html`（共用 head 與導覽）、其餘每頁一檔；樣式與前端程式在 `static/`（`app.js` 預約、`crystal.js` 首頁水晶背景） |
 | `src/test/java/` | 測試 | 不需要資料庫：`AuthControllerWebTest`、`AppointmentOverlapTest`、`AvailabilityServiceTest`、`BookingFlowTest`（完整流程與併發）；需要 SQL Server：`BookingApplicationTests`、`AuthControllerTest`、`CustomerLoginTest`、`ProtectedRoutesTest`、`AppointmentRepositoryTest` |
 
 - **名稱衝突**：美甲服務的 Entity 也叫 `Service`，與 Spring 的 `@Service` 同名，import 時要留意
