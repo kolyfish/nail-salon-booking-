@@ -82,7 +82,7 @@ class AuthControllerWebTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"/login", "/register", "/register?invalid"})
+    @CsvSource({"/login", "/login?registered", "/register", "/register?invalid"})
     void publicPagesRenderWithoutLogin(String url) throws Exception {
         mockMvc.perform(get(url)).andExpect(status().isOk());
     }

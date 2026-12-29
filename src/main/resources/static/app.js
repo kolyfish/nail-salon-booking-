@@ -98,7 +98,8 @@ if (bookRoot) {
     error.textContent = ''
     loadSlots()
   })
-  loadSlots()
+  // 按上一頁時，瀏覽器會在程式執行後才還原日期欄位；太早查詢會顯示成別天的時段
+  window.addEventListener('pageshow', loadSlots)
 }
 
 const bookingsRoot = document.getElementById('bookings')

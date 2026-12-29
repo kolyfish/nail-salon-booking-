@@ -29,7 +29,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // 決策: 只列公開頁面，其他一律要登入；忘記設定時是打不開，而不是外洩
-                        .requestMatchers("/", "/services", "/register", "/error", "/app.css", "/app.js").permitAll()
+                        // 注意: formLogin 只放行 /login 與 ?error、?logout，少了 /login 這項，註冊後的 /login?registered 會被擋
+                        .requestMatchers("/", "/services", "/login", "/register", "/error", "/app.css", "/app.js").permitAll()
                         .anyRequest().authenticated())
                 // 決策: API 回 401 而不是導向登入頁，否則前端 fetch 會拿到登入頁的 HTML 並誤判成功
                 .exceptionHandling(ex -> ex
