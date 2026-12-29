@@ -1,0 +1,64 @@
+name: 測試
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  h2:
+    name: 不需要資料庫的測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - run: ./mvnw -B -ntp test -Dtest='AuthControllerWebTest,AppointmentOverlapTest,AvailabilityServiceTest,BookingFlowTest'
+
+  sqlserver:
+    name: SQL Server 測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # 資料庫用完即丟，密碼每次執行都不同，不需要存成 secret
+      SA_PASSWORD: Ci-${{ github.run_id }}-${{ github.sha }}
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Ci-${{ github.run_id }}-${{ github.sha }}
+        ports: ['1433:1433']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: maven }
+      - name: 等資料庫啟動並建立空資料庫
+        run: |
+          cat > "$RUNNER_TEMP/sql.sh" <<'SH'
+          docker exec ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost -U sa -P "$SA_PASSWORD" -Q "$1"
+          SH
+          # 剛能連線時系統資料庫可能還沒準備好，所以連建庫一起重試
+          timeout 120 bash -c 'until bash "$RUNNER_TEMP/sql.sh" "IF DB_ID('"'"'nail_salon_booking_ci'"'"') IS NULL CREATE DATABASE nail_salon_booking_ci" > /dev/null 2>&1; do sleep 2; done'
+          {
+            echo "SPRING_DATASOURCE_URL=jdbc:sqlserver://localhost;databaseName=nail_salon_booking_ci;encrypt=true;trustServerCertificate=true;lockTimeout=5000"
+            echo "SPRING_DATASOURCE_USERNAME=sa"
+            echo "SPRING_DATASOURCE_PASSWORD=$SA_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Flyway、欄位對應與既有測試
+        run: ./mvnw -B -ntp test -Dtest='BookingApplicationTests,AuthControllerTest,CustomerLoginTest,ProtectedRoutesTest,AppointmentRepositoryTest'
+      # 這一步會清空會員，所以要排在依賴種子會員的測試後面
+      - name: 完整流程與併發（預設隔離設定）
+        run: ./mvnw -B -ntp test -Dtest=BookingFlowSqlServerTest
+      - name: 完整流程與併發（開啟 RCSI）
+        run: |
+          bash "$RUNNER_TEMP/sql.sh" "ALTER DATABASE nail_salon_booking_ci SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE"
+          ./mvnw -B -ntp test -Dtest=BookingFlowSqlServerTest
+      - name: 失敗時印出資料庫紀錄
+        if: failure()
+        run: docker logs --tail 80 ${{ job.services.mssql.id }}

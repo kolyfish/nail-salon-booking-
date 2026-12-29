@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${title + '｜' + @environment.getProperty('shop.name')}">美甲預約</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <!-- 先當成列印樣式載入再切換，Google 沒回應時才不會整頁空白 -->
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&amp;family=LXGW+WenKai+TC&amp;family=Noto+Serif+TC:wght@700&amp;display=swap" />
+    <link rel="stylesheet" th:href="@{/app.css}" />
+</head>
+<body>
+<header th:fragment="nav" class="nav">
+    <a class="brand" th:href="@{/}" th:text="${@environment.getProperty('shop.name')}">美甲預約</a>
+    <nav>
+        <a th:href="@{/services}">服務</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/my-bookings}">我的預約</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}">登入</a>
+        <form sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}">
+            <button class="link" type="submit">登出</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

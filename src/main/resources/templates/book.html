@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('選擇時段')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main id="book" th:data-service-id="${service.id}" th:data-csrf="${_csrf.token}" th:data-csrf-header="${_csrf.headerName}">
+    <h1 th:text="${service.name}">光療</h1>
+    <p class="muted" th:text="${service.durationMin + ' 分鐘，NT$ ' + #numbers.formatInteger(service.priceCents / 100, 1, 'COMMA')}"></p>
+
+    <label for="date">日期</label>
+    <input id="date" type="date" th:min="${firstDate}" th:max="${lastDate}" th:value="${firstDate}" />
+
+    <h2>可預約時段</h2>
+    <p id="slot-message" role="status"></p>
+    <div id="slots" class="slots"></div>
+
+    <section id="confirm" class="confirm" hidden>
+        <h2>確認預約</h2>
+        <p id="summary"></p>
+        <p>請於現場付款，線上不收取費用。</p>
+        <button id="submit" class="button" type="button">確認預約</button>
+    </section>
+    <p id="error" class="error" role="alert"></p>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

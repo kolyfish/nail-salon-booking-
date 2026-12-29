@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('出了點問題')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main>
+    <h1 th:text="${status == 404 ? '找不到這個頁面' : '出了點問題'}">出了點問題</h1>
+    <p th:text="${status == 404 ? '服務可能已下架，或網址有誤。' : '請稍後再試一次。'}"></p>
+    <a class="button" th:href="@{/services}">回到服務列表</a>
+</main>
+</body>
+</html>

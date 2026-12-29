@@ -48,7 +48,7 @@ public class AuthController {
                 || form.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
             return "redirect:/register?invalid";
         }
-        if (userRepository.existsByEmail(form.email())) {
+        if (userRepository.existsByEmailIgnoreCase(form.email())) {
             return "redirect:/register?error";
         }
 
