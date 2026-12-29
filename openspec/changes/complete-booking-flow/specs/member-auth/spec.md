@@ -8,7 +8,7 @@
 
 The system SHALL allow a visitor to create a member account by submitting an email address, a password, a display name, and an optional phone number.
 
-The system SHALL reject registration when the submitted email address already exists in the `User` table, and SHALL NOT create a duplicate account.
+The system SHALL reject registration when the submitted email address already exists in the `User` table, and SHALL NOT create a duplicate account. Email comparison SHALL ignore letter case for both registration and login.
 
 The system SHALL store the password as a bcrypt hash and SHALL NOT store the plaintext password anywhere.
 
@@ -21,6 +21,11 @@ The system SHALL store the password as a bcrypt hash and SHALL NOT store the pla
 
 - **WHEN** a visitor submits a registration form with an email that already exists in the `User` table
 - **THEN** the system rejects the request, displays an error message, and does not create a second `User` record
+
+#### Scenario: Same email with different letter case
+
+- **WHEN** an account exists for `new@example.com` and a visitor uses `New@Example.com`
+- **THEN** login succeeds with the correct password, and registration is rejected as a duplicate
 
 ### Requirement: Customer Login
 
@@ -37,6 +42,11 @@ The system SHALL respond to invalid credentials with a generic error message tha
 
 - **WHEN** a user submits an email/password combination that does not match any account, or a wrong password for an existing account
 - **THEN** the system rejects the login with a generic error message and does not indicate whether the email is registered
+
+#### Scenario: Expired form
+
+- **WHEN** a visitor without a session submits the login or registration form with an expired CSRF token
+- **THEN** the system redirects to `/login?expired` and explains that the page has expired
 
 ### Requirement: Protected Routes Require Authentication
 

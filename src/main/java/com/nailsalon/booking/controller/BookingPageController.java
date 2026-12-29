@@ -52,7 +52,7 @@ public class BookingPageController {
         return "services";
     }
 
-    @GetMapping("/book/{serviceId}")
+    @GetMapping("/book/{serviceId:\\d+}")
     public String book(@PathVariable Long serviceId, Model model) {
         model.addAttribute("service", appointmentService.requireActiveService(serviceId));
         model.addAttribute("firstDate", availabilityService.firstBookableDate());

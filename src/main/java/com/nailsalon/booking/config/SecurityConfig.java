@@ -44,10 +44,13 @@ public class SecurityConfig {
                         })
                         // 原因: CSRF 檢查早於登入檢查，未登入的 POST 會先在這裡被擋，不處理就會回 403
                         .accessDeniedHandler((request, response, e) -> {
-                            if (isApi(request) && SecurityContextHolder.getContext().getAuthentication() == null) {
+                            if (SecurityContextHolder.getContext().getAuthentication() != null) {
+                                forbidden.handle(request, response, e);
+                            } else if (isApi(request)) {
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                             } else {
-                                forbidden.handle(request, response, e);
+                                // 登入或註冊頁放太久才送出：重新整理就能繼續，不該顯示 403
+                                response.sendRedirect(request.getContextPath() + "/login?expired");
                             }
                         }))
                 .formLogin(form -> form

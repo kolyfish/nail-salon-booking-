@@ -1,4 +1,5 @@
 const FAILURE = '連線失敗，請稍後再試。'
+const BUSY = '現在預約的人比較多，請稍後再試。'
 
 const callApi = (url, root, options = {}) =>
   fetch(url, {
@@ -13,6 +14,18 @@ const callApi = (url, root, options = {}) =>
 
 // 403 是 CSRF token 過期，例如在另一個分頁重新登入過；和 401 一樣重新載入就能恢復
 const isLoggedOut = status => status === 401 || status === 403
+
+const NOTICE = 'notice'
+const reloadWithNotice = () => {
+  sessionStorage.setItem(NOTICE, '登入狀態已更新，剛才的操作沒有完成，請重新操作。')
+  location.reload()
+}
+const notice = sessionStorage.getItem(NOTICE)
+const noticeBox = document.getElementById('error')
+if (notice && noticeBox) {
+  noticeBox.textContent = notice
+  sessionStorage.removeItem(NOTICE)
+}
 
 // 按上一頁時瀏覽器可能還原舊畫面，時段已過期且按鈕仍是停用狀態
 window.addEventListener('pageshow', event => {
@@ -30,6 +43,8 @@ if (bookRoot) {
   const { serviceId } = bookRoot.dataset
   let startAt = null
   let latest = 0
+  // 送出後斷線時，預約可能其實已經成立
+  let unsure = false
 
   const choose = (button, time) => {
     slots.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === button))
@@ -54,7 +69,7 @@ if (bookRoot) {
     try {
       const res = await callApi(`/api/availability?serviceId=${serviceId}&date=${date.value}`, bookRoot)
       if (request !== latest) return
-      if (isLoggedOut(res.status)) return location.reload()
+      if (isLoggedOut(res.status)) return reloadWithNotice()
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
       if (request !== latest) return
@@ -82,13 +97,24 @@ if (bookRoot) {
         body: JSON.stringify({ serviceId, startAt })
       })
       if (res.ok) return location.assign('/my-bookings?booked')
-      if (isLoggedOut(res.status)) return location.reload()
-      if (res.status !== 409) throw new Error(`HTTP ${res.status}`)
-      await loadSlots()
-      error.textContent = '這個時段剛被預約走了，請選其他時段。'
+      if (isLoggedOut(res.status)) return reloadWithNotice()
+      if (res.status === 409) {
+        await loadSlots()
+        error.textContent = unsure
+          ? '這個時段已被預約，可能就是你剛才送出的那筆，請先到「我的預約」確認。'
+          : '這個時段剛被預約走了，請選其他時段。'
+      } else if (res.status === 422) {
+        error.textContent = '每人最多保留 3 筆未來的預約，請先取消一筆再預約。'
+      } else if (res.status === 503) {
+        error.textContent = BUSY
+      } else {
+        throw new Error(`HTTP ${res.status}`)
+      }
+      unsure = false
     } catch (e) {
       console.error('建立預約失敗', e)
-      error.textContent = FAILURE
+      unsure = true
+      error.textContent = '連線失敗，請先到「我的預約」確認有沒有成立，再重試。'
     }
     // 不能用 finally：成功後換頁前按鈕會恢復，再按一次就會和自己的預約衝突
     submit.disabled = false
@@ -117,9 +143,9 @@ if (bookingsRoot) {
     try {
       const res = await callApi(`/api/appointments/${button.dataset.cancel}/cancel`, bookingsRoot, { method: 'POST' })
       if (res.ok) return location.assign('/my-bookings?cancelled')
-      if (isLoggedOut(res.status)) return location.reload()
-      if (res.status !== 409) throw new Error(`HTTP ${res.status}`)
-      document.getElementById('error').textContent = '預約時間已過，無法取消。'
+      if (isLoggedOut(res.status)) return reloadWithNotice()
+      if (res.status !== 409 && res.status !== 503) throw new Error(`HTTP ${res.status}`)
+      document.getElementById('error').textContent = res.status === 503 ? BUSY : '預約時間已過，無法取消。'
     } catch (e) {
       console.error('取消預約失敗', e)
       document.getElementById('error').textContent = FAILURE

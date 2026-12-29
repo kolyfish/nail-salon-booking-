@@ -20,3 +20,9 @@
 - [x] 4.1 API Authentication Response：沒有 CSRF token 的未登入請求也回 401（驗證：BookingFlowTest、AuthControllerWebTest）
 - [x] 4.2 套用「只開放 90 天內的日期」，並拒絕帶時區的 `startAt`（驗證：BookingFlowTest）
 - [x] 4.3 補上週日營業時間、店家時區、我的預約排序與註冊登入的測試（驗證：逐一改壞程式，測試會失敗）
+
+## 5. 複審、架構終審與功能測試後的修正
+
+- [x] 5.1 Customer Registration 與 Customer Login 的 Email 不分大小寫，表單過期導回登入頁（驗證：BookingFlowTest）
+- [x] 5.2 套用「等鎖最多 5 秒」與「每人最多 3 筆未來預約」（驗證：BookingFlowTest）
+- [ ] 5.3 在 SQL Server 上驗證 Flyway、鎖定與併發（驗證：GitHub Actions 的 SQL Server 測試通過）

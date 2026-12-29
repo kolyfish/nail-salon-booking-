@@ -8,6 +8,7 @@
 
 <p th:if="${param.error}" class="error" role="alert">帳號或密碼錯誤，請再試一次。</p>
 <p th:if="${param.registered}" class="success" role="status">註冊成功，請登入。</p>
+<p th:if="${param.expired}" class="error" role="alert">頁面放太久已失效，請重新操作一次。</p>
 <p th:if="${param.logout}" class="success" role="status">您已登出。</p>
 
 <form method="post" th:action="@{/login}">

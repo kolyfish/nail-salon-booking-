@@ -52,6 +52,10 @@ The system SHALL reject the request with a 409 response when `startAt` is not on
 
 The system SHALL interpret `startAt` as the shop's local time and SHALL reject a value carrying a time zone or UTC offset with a 400 response.
 
+The system SHALL reject the request with a 422 response when the user already has 3 future appointments with `status = CONFIRMED`.
+
+The system SHALL stop waiting for the lock after a bounded time and respond with 503 without creating an `Appointment`.
+
 The system SHALL respond with 404 when the service does not exist or is inactive.
 
 The confirmation step SHALL display a message directing the customer to pay on-site, and SHALL NOT present any payment amount input or card entry field.
@@ -65,6 +69,16 @@ The confirmation step SHALL display a message directing the customer to pay on-s
 
 - **WHEN** an authenticated user submits a `startAt` ending in `Z`
 - **THEN** the system responds with 400 and does not create an `Appointment`
+
+#### Scenario: Upcoming appointment limit reached
+
+- **WHEN** a user with 3 future `CONFIRMED` appointments books another available slot
+- **THEN** the system responds with 422 and does not create an `Appointment`
+
+#### Scenario: Lock wait times out
+
+- **WHEN** another transaction holds the lock longer than the configured limit
+- **THEN** the system responds with 503, and the same request succeeds after the lock is released
 
 #### Scenario: Concurrent booking conflict
 

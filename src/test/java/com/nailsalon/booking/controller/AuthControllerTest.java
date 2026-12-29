@@ -40,7 +40,7 @@ class AuthControllerTest {
                 .andExpect(redirectedUrl("/login?registered"));
 
         assertEquals(before + 1, userRepository.count());
-        User saved = userRepository.findByEmail("new-customer@example.com").orElseThrow();
+        User saved = userRepository.findByEmailIgnoreCase("new-customer@example.com").orElseThrow();
         assertNotEquals("Passw0rd!", saved.getPasswordHash());
     }
 

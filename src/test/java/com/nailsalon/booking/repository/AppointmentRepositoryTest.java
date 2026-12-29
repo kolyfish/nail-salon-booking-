@@ -29,7 +29,7 @@ class AppointmentRepositoryTest {
 
     @Test
     void savesAndFindsAppointmentForSeededUserAndService() {
-        User user = userRepository.findByEmail("member@example.com").orElseThrow();
+        User user = userRepository.findByEmailIgnoreCase("member@example.com").orElseThrow();
         Service service = serviceRepository.findByActiveTrue().get(0);
 
         LocalDateTime startAt = LocalDateTime.now().plusDays(1).withHour(11).withMinute(0).withSecond(0).withNano(0);
