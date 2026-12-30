@@ -6,9 +6,16 @@
     <title th:text="${title + '｜' + @environment.getProperty('shop.name')}">美甲預約</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <!-- 先當成列印樣式載入再切換，Google 沒回應時才不會整頁空白 -->
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&amp;family=LXGW+WenKai+TC&amp;family=Noto+Serif+TC:wght@700&amp;display=swap" />
     <link rel="stylesheet" th:href="@{/app.css}" />
+    <script>
+      // 等頁面載入完才加字體：Google 沒回應會拖住 load，預約頁要等 load 後才查時段
+      addEventListener('load', () => {
+        const fonts = document.createElement('link')
+        fonts.rel = 'stylesheet'
+        fonts.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=LXGW+WenKai+TC&family=Noto+Serif+TC:wght@700&display=swap'
+        document.head.append(fonts)
+      })
+    </script>
 </head>
 <body>
 <header th:fragment="nav" class="nav">
