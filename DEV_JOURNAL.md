@@ -33,7 +33,6 @@
 目前的技術債：
 - `application.properties` 有寫死的本機資料庫密碼（設計文件已接受，僅供本機練習）；要正式使用前必須換掉並改用環境變數
 - 需要 SQL Server 的測試在本機跑不了，只在 CI 執行
-- 前一個 change 在 tasks 未完成時就封存；主規格會在 `complete-booking-flow` 封存時補上
 - `business_hours` 沒有 `UNIQUE(weekday)`：同一個星期出現兩列時，那天會無法預約；SQL Server 也可能因為沒有索引而鎖住整張表
 - H2 與 SQL Server 的鎖定行為不完全相同，併發測試要在 SQL Server 上再跑一次
 
@@ -66,3 +65,4 @@
 - 2026-12-29：修正 904e91c 的獨立審查問題。Google 字體沒回應時不再整頁空白、首頁文字墊柔光讓對比穩定、CI 建庫會重試，SQL Server 測試只認名稱是 `nail_salon_booking_ci` 的資料庫。
 - 2026-12-29：新增 `docs/beginner-guide.md`，用新手看得懂的方式說明功能、設計理由與當初的選擇。
 - 2026-12-29：SQL Server 測試首次在 GitHub Actions 通過（Flyway、鎖定與併發，RCSI 開與關），任務 5.3 完成。
+- 2026-12-29：封存 `complete-booking-flow`，建立 `openspec/specs/` 的三份正式規格（會員、服務、預約）。

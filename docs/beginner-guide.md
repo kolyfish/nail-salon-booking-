@@ -110,6 +110,6 @@
 3. `controller/BookingPageController.java`：網址怎麼對應到頁面
 4. `service/AvailabilityService.java`：空的時段怎麼算
 5. `service/AppointmentService.java`：預約怎麼成立
-6. `openspec/changes/`：每個功能的規格與設計理由
+6. `openspec/specs/`：目前的正式規格；當初的設計理由在 `openspec/changes/archive/`
 
 看不懂的地方，把那段程式貼給 AI，問「這段在做什麼？拿掉會怎樣？」是很快的學法。
