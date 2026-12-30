@@ -18,6 +18,7 @@ main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
 .hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.25rem); line-height: 1.25; }
 .hero em { font-style: normal; color: transparent; background: var(--shine) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: flow 14s linear infinite; }
 .hero .button { margin: 1rem 0; padding: .8rem 1.9rem; }
+.hero .muted { color: var(--ink); }
 .lead { font: 1.3rem/1.9 var(--kai); }
 /* 照片裁成杏仁形指甲，外圈與反光是凝膠的光澤 */
 .nail { position: relative; justify-self: center; width: min(100%, 330px); aspect-ratio: 5 / 9; padding: 10px; overflow: hidden;

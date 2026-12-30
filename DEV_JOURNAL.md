@@ -66,3 +66,4 @@
 - 2026-12-29：新增 `docs/beginner-guide.md`，用新手看得懂的方式說明功能、設計理由與當初的選擇。
 - 2026-12-29：SQL Server 測試首次在 GitHub Actions 通過（Flyway、鎖定與併發，RCSI 開與關），任務 5.3 完成。
 - 2026-12-29：封存 `complete-booking-flow`，建立 `openspec/specs/` 的三份正式規格（會員、服務、預約）。
+- 2026-12-30：修正 b2bb38e 複審的問題。字體改在頁面載入後才加入，Google 沒回應時預約頁仍會顯示時段；首頁地址與電話改用深色字；CI 會擋下被跳過的 SQL Server 測試；只差大小寫的舊帳號都能登入。

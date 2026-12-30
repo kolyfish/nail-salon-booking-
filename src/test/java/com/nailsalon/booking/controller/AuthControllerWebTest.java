@@ -14,6 +14,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -22,6 +24,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -85,6 +88,14 @@ class AuthControllerWebTest {
     @CsvSource({"/login", "/login?registered", "/register", "/register?invalid"})
     void publicPagesRenderWithoutLogin(String url) throws Exception {
         mockMvc.perform(get(url)).andExpect(status().isOk());
+    }
+
+    // 寫在 HTML 裡的外部樣式沒回應時會拖住 load，預約頁的時段就不會出現
+    @Test
+    void externalFontsAreNotLoadedFromMarkup() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(content().string(containsString("https://fonts.googleapis.com/css2")))
+                .andExpect(content().string(not(containsString("href=\"https://fonts.googleapis.com/css2"))));
     }
 
     // 這裡只載入 AuthController，所以登入後是 404，代表已放行而不是被導回登入頁

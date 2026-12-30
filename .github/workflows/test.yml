@@ -59,6 +59,12 @@ jobs:
         run: |
           bash "$RUNNER_TEMP/sql.sh" "ALTER DATABASE nail_salon_booking_ci SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE"
           ./mvnw -B -ntp test -Dtest=BookingFlowSqlServerTest
+      # 條件不符時 JUnit 會跳過整個類別，但結果仍是通過
+      - name: 確認 SQL Server 測試沒有被跳過
+        run: |
+          report=target/surefire-reports/TEST-com.nailsalon.booking.BookingFlowSqlServerTest.xml
+          test -f "$report"
+          ! grep -q '<skipped' "$report"
       - name: 失敗時印出資料庫紀錄
         if: failure()
         run: docker logs --tail 80 ${{ job.services.mssql.id }}

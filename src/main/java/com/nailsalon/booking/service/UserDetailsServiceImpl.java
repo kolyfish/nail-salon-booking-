@@ -17,7 +17,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return userRepository.findByEmailIgnoreCase(email)
+        // 舊資料可能有只差大小寫的兩個帳號，先找完全相同的，否則兩個都會登入失敗
+        return userRepository.findByEmail(email)
+                .or(() -> userRepository.findByEmailIgnoreCase(email))
                 .map(AppUserPrincipal::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid email or password"));
     }
